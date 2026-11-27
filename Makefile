@@ -150,6 +150,10 @@ UPROGS=\
 	$U/_forphan\
 	$U/_dorphan\
 	$U/_sync\
+<<<<<<< Updated upstream
+=======
+	$U/_child\
+>>>>>>> Stashed changes
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
