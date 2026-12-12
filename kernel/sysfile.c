@@ -528,3 +528,54 @@ sys_pipe(void)
   }
   return 0;
 }
+
+uint64
+sys_mutex(void)
+{
+  struct file *f;
+  int fd;
+
+  if((f = mutexalloc()) == 0)
+    return -1;
+  if((fd = fdalloc(f)) < 0){
+    fileclose(f);
+    return -1;
+  }
+  printk("[mutex] create fd=%d file=%p mutex=%p pid=%d\n",
+         fd, f, f->mutex, myproc()->pid);
+  return fd;
+}
+
+uint64
+sys_mutex_lock(void)
+{
+  struct file *f;
+  struct proc *p = myproc();
+
+  if(argfd(0, 0, &f) < 0)
+    return -1;
+  if(f->type != FD_MUTEX)
+    return -1;
+
+  acquiresleep(f->mutex);
+  printk("[mutex] lock file=%p mutex=%p pid=%d\n", f, f->mutex, p->pid);
+  return 0;
+}
+
+uint64
+sys_mutex_unlock(void)
+{
+  struct file *f;
+  struct proc *p = myproc();
+
+  if(argfd(0, 0, &f) < 0)
+    return -1;
+  if(f->type != FD_MUTEX)
+    return -1;
+  if(!f->mutex->locked || f->mutex->pid != p->pid)
+    return -1;
+
+  releasesleep(f->mutex);
+  printk("[mutex] unlock file=%p mutex=%p pid=%d\n", f, f->mutex, p->pid);
+  return 0;
+}
